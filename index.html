@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AlphaEdge AI — Let AI Think Like a Professional Trading Desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ─── TOKENS ─────────────────────────────────────────────── */
+:root {
+  --primary:    #1A3C6E;
+  --accent:     #2E6DB4;
+  --success:    #1A5C2E;
+  --danger:     #8B1A1A;
+  --gold:       #B8860B;
+  --gold-light: #F5C842;
+  --bg-surface: #F8F9FC;
+  --bg-dark:    #0D1B2E;
+  --bg-dark2:   #0A1525;
+  --text-primary:   #0D1117;
+  --text-secondary: #4A5568;
+  --border:     #E2E8F0;
+  --white:      #FFFFFF;
+  --navy-mid:   #122d52;
+
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-body:    'DM Sans', system-ui, sans-serif;
+  --font-mono:    'DM Mono', 'Courier New', monospace;
+
+  --shadow-sm:  0 1px 3px rgba(0,0,0,0.06);
+  --shadow-md:  0 4px 16px rgba(0,0,0,0.10);
+  --shadow-lg:  0 8px 40px rgba(0,0,0,0.15);
+  --shadow-cta: 0 6px 32px rgba(46,109,180,0.38);
+}
+
+/* ─── RESET ───────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font-body);
+  font-size: 16px;
+  color: var(--text-primary);
+  background: var(--white);
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+img { display: block; max-width: 100%; }
+a { text-decoration: none; color: inherit; }
+button { cursor: pointer; font-family: var(--font-body); border: none; background: none; }
+ul { list-style: none; }
+
+/* ─── UTILITIES ───────────────────────────────────────────── */
+.container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+
+/* ─── ANIMATIONS ──────────────────────────────────────────── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(28px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; } to { opacity: 1; }
+}
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%       { opacity: 0.5; transform: scale(0.7); }
+}
+@keyframes ticker-scroll {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50%       { transform: translateY(-12px); }
+}
+@keyframes glow-pulse {
+  0%, 100% { box-shadow: 0 0 20px rgba(46,109,180,0.3); }
+  50%       { box-shadow: 0 0 40px rgba(46,109,180,0.6); }
+}
+@keyframes count-up {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes shimmer {
+  0%   { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+@keyframes borderDance {
+  0%, 100% { border-color: var(--accent); }
+  50%       { border-color: var(--gold); }
+}
+@keyframes spin-slow {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(-16px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* ─── NAV ─────────────────────────────────────────────────── */
+#nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  height: 64px;
+  background: transparent;
+  transition: background 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  border-bottom: 1px solid transparent;
+}
+#nav.scrolled {
+  background: rgba(255,255,255,0.96);
+  backdrop-filter: blur(12px);
+  border-color: var(--border);
+  box-shadow: 0 1px 8px rgba(0,0,0,0.08);
+}
+.nav-inner {
+  max-width: 1200px; margin: 0 auto;
+  height: 100%; padding: 0 24px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.nav-logo {
+  display: flex; align-items: center; gap: 10px;
+  font-family: var(--font-display);
+  font-size: 20px; font-weight: 700;
+  color: var(--white);
+  transition: color 0.25s;
+}
+#nav.scrolled .nav-logo { color: var(--primary); }
+.nav-logo-icon {
+  width: 34px; height: 34px;
+  background: linear-gradient(135deg, var(--accent), #5BA4E8);
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.nav-logo-icon svg { width: 18px; height: 18px; fill: white; }
+.nav-links {
+  display: flex; align-items: center; gap: 32px;
+}
+.nav-links a {
+  font-size: 15px; font-weight: 500;
+  color: rgba(255,255,255,0.75);
+  transition: color 0.2s;
+}
+.nav-links a:hover { color: white; }
+#nav.scrolled .nav-links a { color: var(--text-secondary); }
+#nav.scrolled .nav-links a:hover { color: var(--text-primary); }
+.nav-actions { display: flex; align-items: center; gap: 12px; }
+.btn-login {
+  padding: 8px 18px; border-radius: 8px;
+  font-size: 14px; font-weight: 600;
+  border: 1.5px solid rgba(255,255,255,0.35);
+  color: white;
+  transition: all 0.2s;
+}
+.btn-login:hover { background: rgba(255,255,255,0.1); border-color: white; }
+#nav.scrolled .btn-login { border-color: var(--accent); color: var(--accent); }
+#nav.scrolled .btn-login:hover { background: rgba(46,109,180,0.08); }
+.btn-start {
+  padding: 8px 20px; border-radius: 8px;
+  font-size: 14px; font-weight: 700;
+  background: linear-gradient(135deg, var(--accent), #4A8FD4);
+  color: white;
+  box-shadow: 0 2px 12px rgba(46,109,180,0.35);
+  transition: all 0.2s;
+}
+.btn-start:hover { transform: translateY(-1px); box-shadow: 0 4px 20px rgba(46,109,180,0.5); }
+
+/* ─── HERO ─────────────────────────────────────────────────── */
+#hero {
+  min-height: 100vh;
+  background: linear-gradient(150deg, #040e1c 0%, #0D1B2E 40%, #1A3C6E 100%);
+  position: relative; overflow: hidden;
+  display: flex; align-items: center;
+  padding-top: 64px;
+}
+.hero-bg-orbs {
+  position: absolute; inset: 0; pointer-events: none;
+}
+.orb {
+  position: absolute; border-radius: 50%;
+  filter: blur(80px);
+}
+.orb-1 { width: 600px; height: 600px; background: rgba(13,110,110,0.12); top: -100px; right: -100px; }
+.orb-2 { width: 500px; height: 500px; background: rgba(46,109,180,0.10); bottom: -80px; left: 10%; }
+.orb-3 { width: 300px; height: 300px; background: rgba(184,134,11,0.07); top: 40%; right: 20%; }
+.hero-grid-bg {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+  background-size: 60px 60px;
+}
+.hero-inner {
+  position: relative; z-index: 2;
+  max-width: 1200px; margin: 0 auto; padding: 80px 24px 80px;
+  display: grid; grid-template-columns: 1fr 480px; gap: 64px; align-items: center;
+}
+.hero-eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 12px; font-weight: 600; letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--gold-light);
+  margin-bottom: 20px;
+  animation: fadeIn 0.8s ease both;
+}
+.eyebrow-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: #4ade80;
+  animation: pulse-dot 2s ease-in-out infinite;
+  flex-shrink: 0;
+}
+.hero-h1 {
+  font-family: var(--font-display);
+  font-size: clamp(42px, 5.5vw, 68px);
+  font-weight: 800;
+  color: white;
+  line-height: 1.08;
+  letter-spacing: -0.5px;
+  margin-bottom: 24px;
+  animation: fadeUp 0.9s 0.1s ease both;
+}
+.hero-h1 em {
+  font-style: normal;
+  background: linear-gradient(135deg, #5BA4E8, #7ECEC4);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.hero-sub {
+  font-size: 18px; line-height: 1.7;
+  color: rgba(255,255,255,0.72);
+  max-width: 520px;
+  margin-bottom: 36px;
+  font-weight: 300;
+  animation: fadeUp 0.9s 0.2s ease both;
+}
+.hero-cta-group {
+  display: flex; align-items: center; gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+  animation: fadeUp 0.9s 0.3s ease both;
+}
+.btn-hero-primary {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 16px 32px; border-radius: 10px;
+  font-size: 17px; font-weight: 700;
+  background: linear-gradient(135deg, var(--accent) 0%, #4A8FD4 100%);
+  color: white;
+  box-shadow: var(--shadow-cta);
+  transition: all 0.25s;
+}
+.btn-hero-primary:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 44px rgba(46,109,180,0.55);
+}
+.btn-hero-primary svg { width: 18px; height: 18px; }
+.btn-hero-secondary {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 16px; font-weight: 500; color: white;
+  border-bottom: 1px solid rgba(255,255,255,0.3);
+  transition: border-color 0.2s, gap 0.2s;
+  padding-bottom: 2px;
+}
+.btn-hero-secondary:hover { border-color: white; gap: 12px; }
+.hero-caption {
+  font-size: 13px; color: rgba(255,255,255,0.45);
+  animation: fadeUp 0.9s 0.35s ease both;
+}
+.hero-trust {
+  display: flex; align-items: center; gap: 32px;
+  margin-top: 40px; flex-wrap: wrap;
+  animation: fadeUp 0.9s 0.45s ease both;
+}
+.trust-item {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 13px; color: rgba(255,255,255,0.55);
+}
+.trust-item svg { width: 15px; height: 15px; flex-shrink: 0; opacity: 0.7; }
+
+/* ─── HERO DEMO CARD ─────────────────────────────────────── */
+.hero-demo {
+  animation: fadeUp 0.9s 0.4s ease both, float 6s 1.5s ease-in-out infinite;
+}
+.demo-card {
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 20px;
+  backdrop-filter: blur(20px);
+  overflow: hidden;
+  box-shadow: 0 24px 80px rgba(0,0,0,0.4);
+}
+.demo-card-header {
+  padding: 16px 20px;
+  background: rgba(255,255,255,0.04);
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.demo-instrument {
+  font-family: var(--font-mono);
+  font-size: 14px; font-weight: 500; color: white;
+}
+.demo-badge-buy {
+  padding: 4px 12px; border-radius: 999px;
+  background: rgba(26,92,46,0.5); border: 1px solid rgba(74,222,128,0.35);
+  font-size: 12px; font-weight: 700; color: #4ade80;
+  letter-spacing: 1px;
+}
+.demo-body { padding: 20px; }
+.demo-confidence-row {
+  display: flex; align-items: center; gap: 16px; margin-bottom: 20px;
+}
+.gauge-wrap { position: relative; width: 80px; height: 80px; flex-shrink: 0; }
+.gauge-wrap svg { width: 80px; height: 80px; }
+.gauge-center {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.gauge-number {
+  font-family: var(--font-mono);
+  font-size: 22px; font-weight: 700; color: white; line-height: 1;
+}
+.gauge-label { font-size: 9px; color: rgba(255,255,255,0.5); text-transform: uppercase; letter-spacing: 0.5px; }
+.demo-thesis {
+  font-size: 13px; color: rgba(255,255,255,0.75); line-height: 1.6;
+}
+.demo-thesis strong { color: white; }
+.demo-levels {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px;
+}
+.level-tag {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 8px; padding: 8px 10px;
+  text-align: center;
+}
+.level-tag .lbl { font-size: 9px; color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: 0.8px; display: block; margin-bottom: 3px; }
+.level-tag .val { font-family: var(--font-mono); font-size: 12px; color: white; font-weight: 500; }
+.level-tag.entry .val { color: #60a5fa; }
+.level-tag.sl .val { color: #f87171; }
+.level-tag.target .val { color: #4ade80; }
+.demo-agents {
+  margin-top: 16px; padding-top: 14px;
+  border-top: 1px solid rgba(255,255,255,0.07);
+  display: flex; gap: 6px; flex-wrap: wrap;
+}
+.agent-chip {
+  padding: 3px 9px; border-radius: 999px;
+  font-size: 10px; font-weight: 500;
+  border: 1px solid rgba(255,255,255,0.12);
+  color: rgba(255,255,255,0.55);
+}
+.agent-chip.done {
+  border-color: rgba(74,222,128,0.3);
+  color: #4ade80;
+  background: rgba(74,222,128,0.07);
+}
+
+/* ─── SOCIAL PROOF BAR ─────────────────────────────────────── */
+#proof-bar {
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  height: 72px; overflow: hidden;
+  display: flex; align-items: center;
+}
+.proof-inner {
+  max-width: 1200px; margin: 0 auto; padding: 0 24px;
+  display: flex; align-items: center; gap: 48px; width: 100%;
+}
+.proof-label { font-size: 12px; font-weight: 600; color: var(--text-secondary); white-space: nowrap; letter-spacing: 0.5px; text-transform: uppercase; }
+.proof-logos { display: flex; align-items: center; gap: 28px; }
+.proof-logo {
+  font-family: var(--font-display); font-size: 13px; font-weight: 700;
+  color: var(--text-secondary); opacity: 0.55; white-space: nowrap;
+}
+.proof-divider { width: 1px; height: 36px; background: var(--border); flex-shrink: 0; }
+.proof-stats { display: flex; align-items: center; gap: 32px; margin-left: auto; }
+.proof-stat { text-align: center; }
+.proof-stat .num {
+  font-family: var(--font-mono); font-size: 18px; font-weight: 500;
+  color: var(--accent); display: block;
+}
+.proof-stat .lbl { font-size: 11px; color: var(--text-secondary); white-space: nowrap; }
+
+/* ─── HOW IT WORKS ─────────────────────────────────────────── */
+#how {
+  padding: 100px 0;
+  background: white;
+}
+.section-eyebrow {
+  font-size: 12px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 12px;
+}
+.section-h2 {
+  font-family: var(--font-display);
+  font-size: clamp(32px, 3.5vw, 46px);
+  font-weight: 700; color: var(--text-primary);
+  line-height: 1.15; letter-spacing: -0.3px;
+}
+.section-sub {
+  font-size: 18px; color: var(--text-secondary);
+  max-width: 580px; line-height: 1.65; margin-top: 12px;
+}
+.how-steps {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 2px; margin-top: 60px;
+  position: relative;
+}
+.how-step {
+  padding: 32px 28px;
+  position: relative;
+  transition: all 0.25s;
+}
+.how-step:hover { background: var(--bg-surface); border-radius: 16px; }
+.step-num {
+  font-family: var(--font-display);
+  font-size: 56px; font-weight: 800;
+  color: var(--border); line-height: 1;
+  margin-bottom: 16px;
+  transition: color 0.25s;
+}
+.how-step:hover .step-num { color: rgba(46,109,180,0.15); }
+.step-icon {
+  width: 48px; height: 48px; border-radius: 12px;
+  background: linear-gradient(135deg, var(--bg-surface), var(--border));
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 16px;
+  transition: all 0.25s;
+}
+.how-step:hover .step-icon {
+  background: linear-gradient(135deg, var(--accent), #4A8FD4);
+}
+.step-icon svg { width: 22px; height: 22px; stroke: var(--text-secondary); transition: stroke 0.25s; }
+.how-step:hover .step-icon svg { stroke: white; }
+.step-title { font-size: 18px; font-weight: 700; color: var(--text-primary); margin-bottom: 8px; }
+.step-desc { font-size: 14px; color: var(--text-secondary); line-height: 1.65; }
+.step-connector {
+  position: absolute; top: 56px; right: -1px;
+  width: 2px; height: 40px;
+  background: var(--border);
+}
+.how-step:last-child .step-connector { display: none; }
+
+/* ─── FEATURES ─────────────────────────────────────────────── */
+#features {
+  padding: 100px 0;
+  background: var(--bg-surface);
+}
+.features-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 24px; margin-top: 56px;
+}
+.feature-card {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 28px;
+  border-left: 4px solid var(--accent);
+  position: relative; overflow: hidden;
+  transition: all 0.25s;
+  cursor: default;
+}
+.feature-card::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(46,109,180,0.02), transparent);
+  opacity: 0; transition: opacity 0.25s;
+}
+.feature-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
+.feature-card:hover::before { opacity: 1; }
+.feature-icon {
+  width: 44px; height: 44px; border-radius: 10px;
+  background: linear-gradient(135deg, rgba(46,109,180,0.1), rgba(46,109,180,0.05));
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 16px;
+  position: absolute; top: 24px; right: 24px;
+}
+.feature-icon svg { width: 20px; height: 20px; stroke: var(--accent); }
+.feature-title { font-size: 17px; font-weight: 700; color: var(--text-primary); margin-bottom: 8px; max-width: calc(100% - 56px); }
+.feature-desc { font-size: 14px; color: var(--text-secondary); line-height: 1.65; }
+
+/* ─── PRICING ──────────────────────────────────────────────── */
+#pricing {
+  padding: 100px 0;
+  background: white;
+}
+.pricing-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 24px; margin-top: 56px; align-items: start;
+}
+.price-card {
+  border: 1.5px solid var(--border);
+  border-radius: 20px; padding: 32px;
+  position: relative; overflow: hidden;
+  transition: all 0.25s;
+}
+.price-card:hover { box-shadow: var(--shadow-md); }
+.price-card.featured {
+  border-color: var(--accent);
+  border-width: 2px;
+  transform: translateY(-8px);
+  box-shadow: 0 8px 48px rgba(46,109,180,0.15);
+}
+.price-featured-badge {
+  position: absolute; top: 0; right: 24px;
+  background: linear-gradient(135deg, var(--accent), #4A8FD4);
+  color: white; font-size: 11px; font-weight: 700;
+  padding: 4px 12px; border-radius: 0 0 8px 8px;
+  letter-spacing: 0.5px; text-transform: uppercase;
+}
+.price-tier {
+  font-size: 13px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase;
+  color: var(--text-secondary); margin-bottom: 8px;
+}
+.price-amount {
+  font-family: var(--font-display);
+  font-size: 48px; font-weight: 800;
+  color: var(--text-primary); line-height: 1; margin-bottom: 4px;
+}
+.price-amount span { font-size: 22px; font-weight: 500; color: var(--text-secondary); }
+.price-period { font-size: 13px; color: var(--text-secondary); margin-bottom: 24px; }
+.price-cta {
+  display: block; width: 100%;
+  padding: 13px; border-radius: 10px;
+  text-align: center; font-size: 15px; font-weight: 700;
+  border: 2px solid var(--border);
+  color: var(--text-primary);
+  transition: all 0.2s; margin-bottom: 24px;
+}
+.price-cta:hover { border-color: var(--accent); color: var(--accent); }
+.price-card.featured .price-cta {
+  background: linear-gradient(135deg, var(--accent), #4A8FD4);
+  border-color: transparent; color: white;
+  box-shadow: var(--shadow-cta);
+}
+.price-card.featured .price-cta:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(46,109,180,0.45); }
+.price-features { display: flex; flex-direction: column; gap: 12px; }
+.price-feature {
+  display: flex; align-items: flex-start; gap: 10px;
+  font-size: 14px; color: var(--text-secondary);
+}
+.price-feature svg { width: 16px; height: 16px; flex-shrink: 0; margin-top: 2px; stroke: var(--success); }
+.price-feature strong { color: var(--text-primary); }
+
+/* ─── TESTIMONIALS ─────────────────────────────────────────── */
+#testimonials {
+  padding: 100px 0;
+  background: var(--bg-surface);
+}
+.testimonials-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 24px; margin-top: 56px;
+}
+.testimonial-card {
+  background: white; border: 1px solid var(--border);
+  border-radius: 16px; padding: 28px;
+  transition: all 0.25s;
+}
+.testimonial-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
+.testimonial-stars {
+  display: flex; gap: 3px; margin-bottom: 16px;
+}
+.star { color: var(--gold-light); font-size: 16px; }
+.testimonial-quote {
+  font-size: 15px; color: var(--text-secondary);
+  line-height: 1.7; margin-bottom: 20px;
+  font-style: italic;
+}
+.testimonial-result {
+  font-size: 13px; font-weight: 600;
+  color: var(--success); padding: 8px 12px;
+  background: rgba(26,92,46,0.06); border-radius: 8px;
+  border-left: 3px solid var(--success);
+  margin-bottom: 20px;
+}
+.testimonial-author { display: flex; align-items: center; gap: 12px; }
+.author-avatar {
+  width: 40px; height: 40px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 700; color: white;
+  flex-shrink: 0;
+}
+.author-name { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+.author-meta { font-size: 12px; color: var(--text-secondary); }
+
+/* ─── FINAL CTA ─────────────────────────────────────────────── */
+#final-cta {
+  padding: 120px 0;
+  background: linear-gradient(150deg, #040e1c 0%, #0D1B2E 50%, #1A3C6E 100%);
+  text-align: center; position: relative; overflow: hidden;
+}
+#final-cta .orb-1 { opacity: 0.6; }
+#final-cta .orb-2 { opacity: 0.5; }
+.final-cta-content { position: relative; z-index: 2; }
+.final-h2 {
+  font-family: var(--font-display);
+  font-size: clamp(36px, 4vw, 56px);
+  font-weight: 800; color: white; line-height: 1.1;
+  letter-spacing: -0.3px; margin-bottom: 16px;
+}
+.final-sub { font-size: 18px; color: rgba(255,255,255,0.65); margin-bottom: 40px; }
+.final-cta-group { display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; }
+.btn-final-primary {
+  padding: 18px 40px; border-radius: 12px;
+  font-size: 18px; font-weight: 700;
+  background: linear-gradient(135deg, var(--accent), #4A8FD4);
+  color: white; box-shadow: var(--shadow-cta);
+  transition: all 0.25s;
+  display: inline-flex; align-items: center; gap: 10px;
+}
+.btn-final-primary:hover { transform: translateY(-3px); box-shadow: 0 12px 50px rgba(46,109,180,0.55); }
+.btn-final-secondary {
+  padding: 18px 32px; border-radius: 12px;
+  font-size: 17px; font-weight: 600;
+  border: 1.5px solid rgba(255,255,255,0.25);
+  color: rgba(255,255,255,0.8);
+  transition: all 0.2s;
+}
+.btn-final-secondary:hover { border-color: white; color: white; }
+
+/* ─── FOOTER ─────────────────────────────────────────────────── */
+footer {
+  background: var(--bg-dark2);
+  padding: 48px 0 32px;
+  border-top: 1px solid rgba(255,255,255,0.06);
+}
+.footer-inner {
+  max-width: 1200px; margin: 0 auto; padding: 0 24px;
+}
+.footer-top {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  padding-bottom: 32px; border-bottom: 1px solid rgba(255,255,255,0.06);
+  margin-bottom: 24px;
+}
+.footer-brand .nav-logo { margin-bottom: 10px; }
+.footer-brand p { font-size: 13px; color: rgba(255,255,255,0.4); max-width: 260px; line-height: 1.6; }
+.footer-links { display: flex; gap: 48px; }
+.footer-col h4 { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: rgba(255,255,255,0.4); margin-bottom: 14px; }
+.footer-col a { display: block; font-size: 14px; color: rgba(255,255,255,0.5); margin-bottom: 10px; transition: color 0.2s; }
+.footer-col a:hover { color: white; }
+.footer-bottom { display: flex; align-items: center; justify-content: space-between; }
+.footer-legal { font-size: 12px; color: rgba(255,255,255,0.3); }
+.footer-disclaimer { font-size: 11px; color: rgba(255,255,255,0.2); max-width: 500px; line-height: 1.5; text-align: right; }
+
+/* ─── SCROLL ANIMATIONS ─────────────────────────────────────── */
+.reveal {
+  opacity: 0; transform: translateY(24px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+.reveal-delay-1 { transition-delay: 0.1s; }
+.reveal-delay-2 { transition-delay: 0.2s; }
+.reveal-delay-3 { transition-delay: 0.3s; }
+.reveal-delay-4 { transition-delay: 0.4s; }
+.reveal-delay-5 { transition-delay: 0.5s; }
+
+/* ─── RESPONSIVE ─────────────────────────────────────────────── */
+@media (max-width: 1023px) {
+  .hero-inner { grid-template-columns: 1fr; gap: 48px; }
+  .hero-demo { max-width: 460px; }
+  .how-steps { grid-template-columns: repeat(2, 1fr); }
+  .features-grid { grid-template-columns: repeat(2, 1fr); }
+  .pricing-grid { grid-template-columns: 1fr; max-width: 440px; margin: 56px auto 0; }
+  .price-card.featured { transform: none; }
+  .testimonials-grid { grid-template-columns: repeat(2, 1fr); }
+  .footer-links { gap: 32px; }
+}
+@media (max-width: 767px) {
+  .nav-links { display: none; }
+  .hero-inner { padding: 60px 24px; }
+  .features-grid, .testimonials-grid { grid-template-columns: 1fr; }
+  .how-steps { grid-template-columns: 1fr; }
+  .proof-logos { display: none; }
+  .proof-stats { margin-left: 0; }
+  .footer-top { flex-direction: column; gap: 32px; }
+  .footer-links { flex-wrap: wrap; }
+  .footer-bottom { flex-direction: column; gap: 12px; text-align: center; }
+  .footer-disclaimer { text-align: center; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════ NAV -->
+<nav id="nav" role="navigation" aria-label="Main navigation">
+  <div class="nav-inner">
+    <a href="#" class="nav-logo" aria-label="AlphaEdge AI Home">
+      <div class="nav-logo-icon">
+        <svg viewBox="0 0 20 20"><path d="M10 2L16 6V10L10 18L4 10V6L10 2Z"/></svg>
+      </div>
+      AlphaEdge AI
+    </a>
+    <ul class="nav-links" role="list">
+      <li><a href="#features">Features</a></li>
+      <li><a href="#how">How it works</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="#testimonials">Traders</a></li>
+    </ul>
+    <div class="nav-actions">
+      <a href="/login" class="btn-login">Log in</a>
+      <a href="/signup" class="btn-start">Start free</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════════════════════════════ HERO -->
+<section id="hero" aria-label="Hero">
+  <div class="hero-bg-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+  <div class="hero-grid-bg"></div>
+  <div class="hero-inner">
+    <div class="hero-left">
+      <div class="hero-eyebrow">
+        <span class="eyebrow-dot" aria-hidden="true"></span>
+        Trusted by 10,000+ traders across India
+      </div>
+      <h1 class="hero-h1">
+        Let AI think like<br>
+        a <em>professional<br>trading desk</em><br>
+        — so you don't have to.
+      </h1>
+      <p class="hero-sub">
+        7 AI agents analyse Fundamentals, Technical, Macro and Sentiment — debate each other — and give you a clear BUY/SELL/HOLD with entry, stop loss, and position size. For Nifty F&amp;O, Crypto, Forex, and more.
+      </p>
+      <div class="hero-cta-group">
+        <a href="/signup" class="btn-hero-primary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          Start free — no credit card
+        </a>
+        <a href="#demo" class="btn-hero-secondary">
+          See a live analysis →
+        </a>
+      </div>
+      <p class="hero-caption">5 free analyses per day, forever.</p>
+      <div class="hero-trust">
+        <div class="trust-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          SEBI-compliant
+        </div>
+        <div class="trust-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          Bank-grade encryption
+        </div>
+        <div class="trust-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+          60%+ signal accuracy (backtest)
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Demo Card -->
+    <div class="hero-demo" aria-label="Live analysis demo card">
+      <div class="demo-card">
+        <div class="demo-card-header">
+          <span class="demo-instrument">BANKNIFTY · NSE F&amp;O</span>
+          <span class="demo-badge-buy">▲ BUY</span>
+        </div>
+        <div class="demo-body">
+          <div class="demo-confidence-row">
+            <div class="gauge-wrap">
+              <svg viewBox="0 0 80 80">
+                <circle cx="40" cy="40" r="32" fill="none" stroke="#E2E8F0" stroke-width="7" opacity="0.2"/>
+                <circle cx="40" cy="40" r="32" fill="none" stroke="#4ade80" stroke-width="7"
+                  stroke-dasharray="201" stroke-dashoffset="51"
+                  stroke-linecap="round"
+                  transform="rotate(-90 40 40)"/>
+              </svg>
+              <div class="gauge-center">
+                <span class="gauge-number" id="gaugeNum">78</span>
+                <span class="gauge-label">Score</span>
+              </div>
+            </div>
+            <div class="demo-thesis">
+              <strong>Bull thesis:</strong> OI buildup at 48,000 CE with PCR at 1.35 signals institutional long positioning. RSI divergence on hourly confirms. RBI dovish tone + strong FII inflows support.
+            </div>
+          </div>
+          <div class="demo-levels">
+            <div class="level-tag entry">
+              <span class="lbl">Entry Zone</span>
+              <span class="val">₹48,180–220</span>
+            </div>
+            <div class="level-tag sl">
+              <span class="lbl">Stop Loss</span>
+              <span class="val">₹47,890</span>
+            </div>
+            <div class="level-tag target">
+              <span class="lbl">Target</span>
+              <span class="val">₹48,560</span>
+            </div>
+          </div>
+          <div class="demo-agents">
+            <span class="agent-chip done">✓ Fundamentals</span>
+            <span class="agent-chip done">✓ Technical</span>
+            <span class="agent-chip done">✓ Macro</span>
+            <span class="agent-chip done">✓ Sentiment</span>
+            <span class="agent-chip done">✓ Bull Researcher</span>
+            <span class="agent-chip done">✓ Bear Researcher</span>
+            <span class="agent-chip done">✓ Risk Manager</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ PROOF BAR -->
+<div id="proof-bar" role="complementary" aria-label="Social proof statistics">
+  <div class="proof-inner">
+    <span class="proof-label">As seen in</span>
+    <div class="proof-logos">
+      <span class="proof-logo">Livemint</span>
+      <span class="proof-logo">Moneycontrol</span>
+      <span class="proof-logo">Inc42</span>
+      <span class="proof-logo">Economic Times</span>
+      <span class="proof-logo">TechInAsia</span>
+    </div>
+    <div class="proof-divider"></div>
+    <div class="proof-stats">
+      <div class="proof-stat">
+        <span class="num" data-count="10247">10,247</span>
+        <span class="lbl">Active traders</span>
+      </div>
+      <div class="proof-stat">
+        <span class="num">₹2.8Cr</span>
+        <span class="lbl">Trades tracked</span>
+      </div>
+      <div class="proof-stat">
+        <span class="num" data-count="64000">64,000</span>
+        <span class="lbl">AI analyses run</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════ HOW IT WORKS -->
+<section id="how" aria-labelledby="how-heading">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-eyebrow">How it works</div>
+      <h2 class="section-h2" id="how-heading">From market open to<br>informed decision in <em style="color:var(--accent);font-style:normal;">3 minutes.</em></h2>
+    </div>
+    <div class="how-steps">
+      <div class="how-step reveal reveal-delay-1">
+        <div class="step-num">01</div>
+        <div class="step-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        </div>
+        <div class="step-title">Connect your broker</div>
+        <div class="step-desc">One-click OAuth with Angel One, Zerodha, or 6 other brokers. We read your portfolio — no trading permissions until you activate them.</div>
+        <div class="step-connector"></div>
+      </div>
+      <div class="how-step reveal reveal-delay-2">
+        <div class="step-num">02</div>
+        <div class="step-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/><circle cx="8" cy="10" r="1" fill="currentColor"/><path d="M12 8v4M16 9l-2 2-2-2"/></svg>
+        </div>
+        <div class="step-title">AI analyses your watchlist</div>
+        <div class="step-desc">7 specialist AI agents run in parallel — Fundamentals, Technical, Macro, Sentiment, Bull &amp; Bear Researchers, Risk Manager.</div>
+        <div class="step-connector"></div>
+      </div>
+      <div class="how-step reveal reveal-delay-3">
+        <div class="step-num">03</div>
+        <div class="step-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg>
+        </div>
+        <div class="step-title">Get a clear signal</div>
+        <div class="step-desc">BUY/SELL/HOLD with full thesis, entry zone, stop loss, target levels, and AI-calculated position size for your capital.</div>
+        <div class="step-connector"></div>
+      </div>
+      <div class="how-step reveal reveal-delay-4">
+        <div class="step-num">04</div>
+        <div class="step-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        </div>
+        <div class="step-title">Trade or automate</div>
+        <div class="step-desc">Paper trade to build confidence, then flip to live auto-execution when ready. Your capital, your rules, AI execution.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ FEATURES -->
+<section id="features" aria-labelledby="features-heading">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-eyebrow">Platform capabilities</div>
+      <h2 class="section-h2" id="features-heading">Institutional intelligence.<br>Retail price.</h2>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card reveal reveal-delay-1">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+        </div>
+        <div class="feature-title">AI Advisory Dashboard</div>
+        <div class="feature-desc">Pre-market briefing at 8:30 AM. Real-time signal tiles for your watchlist with confidence scores. Full Bull/Bear analysis on click.</div>
+      </div>
+      <div class="feature-card reveal reveal-delay-2">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        </div>
+        <div class="feature-title">Multi-Market Coverage</div>
+        <div class="feature-desc">NSE/BSE F&O, Nifty &amp; BankNifty options, Crypto (BTC, ETH, SOL), Forex majors, US Equities. One platform, all your markets.</div>
+      </div>
+      <div class="feature-card reveal reveal-delay-3">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+        </div>
+        <div class="feature-title">Options Intelligence</div>
+        <div class="feature-desc">Full Greek analysis — Delta, Gamma, Theta, Vega. IV Rank, IV surface, OI buildup, PCR. The options desk you never had.</div>
+      </div>
+      <div class="feature-card reveal reveal-delay-1">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+        </div>
+        <div class="feature-title">Auto-Execution Engine</div>
+        <div class="feature-desc">Connect your broker. Set your guardrails. Let AI execute. Druckenmiller's 2% loss rule enforced automatically. Full audit trail.</div>
+      </div>
+      <div class="feature-card reveal reveal-delay-2">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <div class="feature-title">Risk Manager Built-in</div>
+        <div class="feature-desc">Real-time P&amp;L. Portfolio Greeks. Correlation heatmap. Daily loss limit. Position sizing using Kelly Criterion. Institutional discipline for retail traders.</div>
+      </div>
+      <div class="feature-card reveal reveal-delay-3">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M2 20h.01M7 20v-4M12 20v-8M17 20V8M22 4l-5 5-4-4-6 6"/></svg>
+        </div>
+        <div class="feature-title">Backtesting &amp; Learning</div>
+        <div class="feature-desc">Test any AI strategy on 3 years of historical data. Walk-forward validation. Post-trade AI debrief. The trading education you deserve.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ PRICING -->
+<section id="pricing" aria-labelledby="pricing-heading">
+  <div class="container">
+    <div class="reveal" style="text-align:center">
+      <div class="section-eyebrow">Transparent pricing</div>
+      <h2 class="section-h2" id="pricing-heading">Pricing that pays for itself<br>with one avoided bad trade.</h2>
+    </div>
+    <div class="pricing-grid">
+
+      <!-- Starter -->
+      <div class="price-card reveal reveal-delay-1">
+        <div class="price-tier">Starter</div>
+        <div class="price-amount">Free</div>
+        <div class="price-period">Forever, no card needed</div>
+        <a href="/signup" class="price-cta">Get started free</a>
+        <div class="price-features">
+          <div class="price-feature">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            <span><strong>5 AI analyses</strong> per day</span>
+          </div>
+          <div class="price-feature">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Shallow depth (1 debate round)</span>
+          </div>
+          <div class="price-feature">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>NSE equities coverage</span>
+          </div>
+          <div class="price-feature">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Paper trading</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pro — featured -->
+      <div class="price-card featured reveal reveal-delay-2">
+        <div class="price-featured-badge">Most Popular</div>
+        <div class="price-tier" style="color:var(--accent)">Pro</div>
+        <div class="price-amount">₹999<span>/mo</span></div>
+        <div class="price-period">Billed monthly · cancel anytime</div>
+        <a href="/signup?plan=pro" class="price-cta">Start Pro free trial</a>
+        <div class="price-features">
+          <div class="price-feature">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            <span><strong>Unlimited analyses</strong></span>
+          </div>
+          <div class="price-feature">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Medium depth (2 debate rounds)</span>
+          </div>
+          <div class="price-feature">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>NSE + Crypto markets</span>
+          </div>
+          <div class="price-feature">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Paper-only auto-execution</span>
+          </div>
+          <div class="price-feature">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Basic P&amp;L risk manager</span>
+          </div>
+          <div class="price-feature">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>6-month backtesting</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Elite -->
+      <div class="price-card reveal reveal-delay-3">
+        <div class="price-tier" style="color:var(--gold)">Elite</div>
+        <div class="price-amount">₹2,499<span>/mo</span></div>
+        <div class="price-period">Billed monthly · cancel anytime</div>
+        <a href="/signup?plan=elite" class="price-cta">Start Elite free trial</a>
+        <div class="price-features">
+          <div class="price-feature">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            <span><strong>Priority unlimited</strong> analyses</span>
+          </div>
+          <div class="price-feature">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Deep analysis (3 debate rounds)</span>
+          </div>
+          <div class="price-feature">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>All markets including Forex + US</span>
+          </div>
+          <div class="price-feature">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            <span><strong>Live auto-execution</strong> (3 brokers)</span>
+          </div>
+          <div class="price-feature">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Full Greeks + correlation heatmap</span>
+          </div>
+          <div class="price-feature">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>3-year backtesting + walk-forward</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p style="text-align:center;margin-top:20px;font-size:12px;color:var(--text-secondary);">
+      Past performance is not indicative of future results. Backtest results are hypothetical. Trading in F&O involves substantial risk of loss.
+    </p>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ TESTIMONIALS -->
+<section id="testimonials" aria-labelledby="testimonials-heading">
+  <div class="container">
+    <div class="reveal" style="text-align:center">
+      <div class="section-eyebrow">Trader stories</div>
+      <h2 class="section-h2" id="testimonials-heading">What traders say after 30 days.</h2>
+    </div>
+    <div class="testimonials-grid">
+
+      <div class="testimonial-card reveal reveal-delay-1">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-quote">"The Bear thesis accordion is what got me. I was about to buy a BankNifty straddle right before the RBI policy — the AI flagged macro risk I'd completely missed. I didn't trade. Good call."</p>
+        <div class="testimonial-result">Avoided a ₹18,000 loss on a BankNifty straddle when the risk manager flagged high VIX.</div>
+        <div class="testimonial-author">
+          <div class="author-avatar" style="background:linear-gradient(135deg,#2E6DB4,#4A8FD4)">RK</div>
+          <div>
+            <div class="author-name">Rahul K.</div>
+            <div class="author-meta">Mumbai · F&O Trader · Pro</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="testimonial-card reveal reveal-delay-2">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-quote">"I was sceptical about AI trading tools — most are just glorified screeners. AlphaEdge is different. The multi-agent debate actually surfaces real counterarguments. Feels like having a proper desk."</p>
+        <div class="testimonial-result">3 consecutive winning swing trades on Nifty 50 calls, ₹42,000 combined P&L.</div>
+        <div class="testimonial-author">
+          <div class="author-avatar" style="background:linear-gradient(135deg,#1A5C2E,#2E8B57)">SP</div>
+          <div>
+            <div class="author-name">Sneha P.</div>
+            <div class="author-meta">Bangalore · Options Seller · Elite</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="testimonial-card reveal reveal-delay-3">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-quote">"The position sizing with Kelly Criterion alone is worth the subscription. I used to wing my lot size. Now I know exactly how much to risk per trade based on my actual conviction and capital."</p>
+        <div class="testimonial-result">Cut drawdown by 40% in first month using AI position sizing vs previous gut-feel approach.</div>
+        <div class="testimonial-author">
+          <div class="author-avatar" style="background:linear-gradient(135deg,#8B6914,#B8860B)">AM</div>
+          <div>
+            <div class="author-name">Aditya M.</div>
+            <div class="author-meta">Delhi · Futures Trader · Pro</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ FINAL CTA -->
+<section id="final-cta" aria-labelledby="final-cta-heading">
+  <div class="hero-bg-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+  </div>
+  <div class="container final-cta-content">
+    <div class="reveal">
+      <div class="hero-eyebrow" style="justify-content:center;margin-bottom:20px;">
+        <span class="eyebrow-dot"></span>
+        Ready when you are
+      </div>
+      <h2 class="final-h2" id="final-cta-heading">
+        Start trading with<br>institutional intelligence today.
+      </h2>
+      <p class="final-sub">5 free AI analyses every day. No credit card required. Ready in 2 minutes.</p>
+      <div class="final-cta-group">
+        <a href="/signup" class="btn-final-primary">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          Create free account
+        </a>
+        <a href="https://calendly.com/alphaedge-enterprise" class="btn-final-secondary">Talk to us — Enterprise</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="nav-logo" style="margin-bottom:10px;">
+          <div class="nav-logo-icon">
+            <svg viewBox="0 0 20 20"><path d="M10 2L16 6V10L10 18L4 10V6L10 2Z"/></svg>
+          </div>
+          AlphaEdge AI
+        </div>
+        <p>AI-powered multi-agent trading intelligence for the modern Indian trader.</p>
+      </div>
+      <div class="footer-links">
+        <div class="footer-col">
+          <h4>Product</h4>
+          <a href="#features">Features</a>
+          <a href="#pricing">Pricing</a>
+          <a href="#how">How it works</a>
+          <a href="/changelog">Changelog</a>
+        </div>
+        <div class="footer-col">
+          <h4>Company</h4>
+          <a href="/about">About</a>
+          <a href="/blog">Blog</a>
+          <a href="/careers">Careers</a>
+          <a href="/contact">Contact</a>
+        </div>
+        <div class="footer-col">
+          <h4>Legal</h4>
+          <a href="/privacy">Privacy Policy</a>
+          <a href="/terms">Terms of Service</a>
+          <a href="/risk">Risk Disclosure</a>
+          <a href="/sebi">SEBI Compliance</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p class="footer-legal">© 2026 AlphaEdge AI Technologies Pvt. Ltd. · All rights reserved.</p>
+      <p class="footer-disclaimer">
+        Investment advisory services. Past performance is not indicative of future results. Trading in derivatives involves substantial risk. Read all risk disclosures before trading.
+      </p>
+    </div>
+  </div>
+</footer>
+
+<!-- ═══════════════════════════════════════════════════════ JS -->
+<script>
+// ── Nav scroll behaviour
+const nav = document.getElementById('nav');
+window.addEventListener('scroll', () => {
+  nav.classList.toggle('scrolled', window.scrollY > 20);
+}, { passive: true });
+
+// ── Scroll reveal
+const reveals = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+      observer.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.12 });
+reveals.forEach(el => observer.observe(el));
+
+// ── Animated confidence gauge (count up on page load)
+(function() {
+  const el = document.getElementById('gaugeNum');
+  const target = 78;
+  let current = 0;
+  const step = () => {
+    current = Math.min(current + 2, target);
+    el.textContent = current;
+    if (current < target) requestAnimationFrame(step);
+  };
+  setTimeout(() => requestAnimationFrame(step), 1200);
+})();
+
+// ── Proof bar stats live-update simulation
+function formatNum(n) {
+  return n >= 1000 ? (n/1000).toFixed(1).replace('.0','') + 'k+' : n.toString();
+}
+setInterval(() => {
+  document.querySelectorAll('[data-count]').forEach(el => {
+    const base = parseInt(el.dataset.count);
+    const jitter = Math.floor(Math.random() * 6) - 2;
+    el.dataset.count = base + jitter;
+    el.textContent = formatNum(base + jitter);
+  });
+}, 8000);
+
+// ── Smooth active nav link highlighting
+const sections = ['features','how','pricing','testimonials'];
+const navLinks = document.querySelectorAll('.nav-links a');
+window.addEventListener('scroll', () => {
+  const scrollY = window.scrollY + 100;
+  sections.forEach(id => {
+    const section = document.getElementById(id);
+    if (!section) return;
+    const top = section.offsetTop;
+    const bottom = top + section.offsetHeight;
+    const link = document.querySelector(`.nav-links a[href="#${id}"]`);
+    if (link) {
+      link.style.color = (scrollY >= top && scrollY < bottom && nav.classList.contains('scrolled'))
+        ? 'var(--accent)' : '';
+    }
+  });
+}, { passive: true });
+</script>
+</body>
+</html>
